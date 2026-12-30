@@ -101,8 +101,14 @@ const PROVIDER_DEFAULTS: Record<string, { baseUrl: string; model: string }> = {
 };
 
 function resolveProvider(): ProviderConfig | null {
+  // OpenRouter 永远优先：只要存在 OPENROUTER_API_KEY，即使部署平台残留了旧的环境变量
+  // （如 AI_PROVIDER=zhipu / ZHIPU_API_KEY），也使用 OpenRouter。
   const preferred = (process.env.AI_PROVIDER || '').trim().toLowerCase();
-  const candidates = preferred ? [preferred] : ['openrouter', 'zhipu', 'mimo', 'deepseek'];
+  const candidates: string[] = ['openrouter'];
+  if (preferred && !candidates.includes(preferred)) candidates.push(preferred);
+  for (const fallback of ['zhipu', 'mimo', 'deepseek']) {
+    if (!candidates.includes(fallback)) candidates.push(fallback);
+  }
   for (const name of candidates) {
     const prefix = name.toUpperCase();
     const apiKey = process.env[`${prefix}_API_KEY`] || '';
@@ -164,7 +170,7 @@ export async function POST(req: Request) {
     });
   } catch (err) {
     console.error('[api/interpret] upstream request failed:', err);
-    return sseResponse('无法连接智谱 API，请检查网络后重试。');
+    return sseResponse('无法连接AI 服务，请检查网络后重试。');
   }
 
   if (!upstream.ok || !upstream.body) {
@@ -175,7 +181,7 @@ export async function POST(req: Request) {
       if (e) detail = `${e.code ? `（${e.code}）` : ''}${e.message || detail}`;
     } catch { /* ignore */ }
     console.error('[api/interpret] upstream error:', detail);
-    return sseResponse(`智谱 API 返回错误${detail}，请稍后重试或检查配额。`);
+    return sseResponse(`AI 服务 返回错误${detail}，请稍后重试或检查配额。`);
   }
 
   const encoder = new TextEncoder();
@@ -201,7 +207,7 @@ export async function POST(req: Request) {
               const text = parsed?.choices?.[0]?.delta?.content ?? '';
               if (text) controller.enqueue(encoder.encode(sseLine(text)));
               else if (parsed?.error) {
-                controller.enqueue(encoder.encode(sseLine(`智谱 API 错误：${parsed.error.message ?? '未知错误'}`)));
+                controller.enqueue(encoder.encode(sseLine(`AI 服务 错误：${parsed.error.message ?? '未知错误'}`)));
               }
             } catch {
               // 忽略无法解析的心跳行
