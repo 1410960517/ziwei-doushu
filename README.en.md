@@ -4,7 +4,7 @@
 
 ### Algorithms are openly shared traditional wisdom; they shouldn’t be locked behind walls.
 
-[![CI](https://github.com/Renhuai123/ziwei-doushu/actions/workflows/ci.yml/badge.svg)](https://github.com/Renhuai123/ziwei-doushu/actions/workflows/ci.yml)
+[![CI](https://github.com/1410960517/ziwei-doushu/actions/workflows/ci.yml/badge.svg)](https://github.com/1410960517/ziwei-doushu/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/code-MIT-blue.svg)](./LICENSE)
 [![Dataset: CC BY 4.0](https://img.shields.io/badge/dataset-CC%20BY%204.0-green.svg)](./DATASET-LICENSE)
 
